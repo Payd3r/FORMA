@@ -65,20 +65,13 @@ function savePageLock(): PageLock {
     themeColor: themeMeta?.content,
   };
 
-  // Lock the document's scroll position while the native modal is open.
+  // Lock page scroll with overflow only: body{position:fixed} shrinks innerHeight by the
+  // top safe area in iOS standalone and leaves a dark band under the sheet.
   html.style.overflow = 'hidden';
-  body.style.position = 'fixed';
-  body.style.top = `${-saved.scrollY}px`;
-  body.style.left = '0';
-  body.style.right = '0';
-  body.style.width = '100%';
   body.style.overflow = 'hidden';
   html.style.overscrollBehavior = 'none';
   body.style.overscrollBehavior = 'none';
-  html.style.backgroundColor = '#14201b';
-  body.style.backgroundColor = '#14201b';
   html.classList.add('sheet-is-open');
-  themeMeta?.setAttribute('content', '#14201b');
   return saved;
 }
 

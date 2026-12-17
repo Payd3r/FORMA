@@ -78,14 +78,14 @@ export default function BottomSheet({ open, title, description, confirmLabel = '
   }, [open]);
   const panelView = <div ref={panel} className={`sheet-panel ${closing ? 'sheet-closing' : ''}`} data-sheet-panel="true" onClickCapture={event => { if (dragged.current) { event.preventDefault(); event.stopPropagation(); dragged.current = false; } }}>
     <div className="sheet-handle" aria-hidden="true"><span /></div>
-    <header className="sheet-header"><div>{title && <h2 id={titleId}>{title}</h2>}{description && <p id={descriptionId}>{description}</p>}</div></header>
+    {(title || description) && <header className="sheet-header"><div>{title && <h2 id={titleId}>{title}</h2>}{description && <p id={descriptionId}>{description}</p>}</div></header>}
     <div ref={content} className="sheet-content" data-sheet-content="true">{children}{error && <p role="alert" className="error-message">{error}</p>}</div>
-    <footer className="sheet-footer" data-sheet-footer="true">
+    {(footer !== undefined || onConfirm) && <footer className="sheet-footer" data-sheet-footer="true">
       {footer !== undefined ? footer : <>
         <Button variant="secondary" onClick={requestClose} disabled={busy}>{cancelLabel}</Button>
         {onConfirm && <Button loading={busy} variant={tone === 'danger' ? 'danger' : 'primary'} onClick={async () => { setBusy(true); setError(''); try { await onConfirm(); setBusy(false); closeRef.current(); } catch (e) { setError(e instanceof Error ? e.message : 'Operazione non riuscita'); setBusy(false); } }}>{confirmLabel}</Button>}
       </>}
-    </footer>
+    </footer>}
   </div>;
 
   return createPortal(

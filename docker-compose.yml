@@ -2,6 +2,8 @@ name: forma
 
 services:
   fitness-web:
+    mem_limit: 512m
+    memswap_limit: 512m
     image: fitness-pwa:latest
     build: .
     container_name: fitness-pwa
@@ -14,6 +16,8 @@ services:
     # on the shared "web-proxy" network can route traffic to this container on port 80.
 
   fitness-api:
+    mem_limit: 512m
+    memswap_limit: 512m
     image: fitness-api:latest
     build: ./server
     container_name: fitness-api
@@ -30,6 +34,8 @@ services:
       - web-proxy
 
   sqlite-web:
+    mem_limit: 512m
+    memswap_limit: 512m
     image: coleifer/sqlite-web:latest
     container_name: fitness-sqlite-web
     restart: unless-stopped

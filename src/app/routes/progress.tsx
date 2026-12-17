@@ -1,23 +1,22 @@
 import { useMemo, useState } from 'react';
 import { useSessioni } from '../lib/useSessioni';
 import { useLibrary, defaultTemplate, legacyTemplate, type ExerciseTemplate } from '../lib/useTemplate';
-import { catalog, exerciseHistory, number, sessionTotals, muscleLabels } from '../lib/training';
-import { localDate } from '../lib/date';
+import { catalog, exerciseHistory, number, sessionTotals, muscleLabels, chartScale } from '../lib/training';
+import { localDate, mondayOf } from '../lib/date';
 import ExerciseHistory from '../components/ui/ExerciseHistory';
 
 type Point = { label: string; value: number };
 function Chart({ points, label, unit, bars = false }: { points: Point[]; label: string; unit: string; bars?: boolean }) {
   if (!points.length) return <div className="chart-no-data">Nessun dato nel periodo</div>;
   const maximum = Math.max(1, ...points.map(p => p.value));
-  const step = maximum <= 10 ? 2 : 10 ** Math.floor(Math.log10(maximum));
-  const top = Math.ceil(maximum / step) * step;
+  const { top } = chartScale(maximum);
   const x = (i: number) => 55 + (i + .5) * 570 / points.length;
-  const y = (v: number) => 185 - v / top * 150;
+  const y = (v: number) => 235 - v / top * 200;
   const width = Math.min(38, 400 / points.length);
-  return <svg className="visual-chart" viewBox="0 0 660 225" role="img" aria-label={`${label}: ${points.map(p => `${p.label}, ${number(p.value)} ${unit}`).join('; ')}`}>
-    {[0, 1, 2, 3].map(i => <g key={i}><line x1="50" x2="635" y1={y(top * i / 3)} y2={y(top * i / 3)} stroke="var(--color-border)" strokeDasharray="3 5" /><text x="41" y={y(top * i / 3) + 4} textAnchor="end" fontSize="11" fill="var(--color-muted)">{number(Math.round(top * i / 3))}</text></g>)}
+  return <svg className="visual-chart" viewBox="0 0 660 265" role="img" aria-label={`${label}: ${points.map(p => `${p.label}, ${number(p.value)} ${unit}`).join('; ')}`}>
+    {[0, 1, 2, 3].map(i => <g key={i}><line x1="50" x2="635" y1={y(top * i / 3)} y2={y(top * i / 3)} stroke="var(--color-border)" strokeDasharray="3 5" /><text x="41" y={y(top * i / 3) + 4} textAnchor="end" fontSize="11" fill="var(--color-muted)">{number(top * i / 3)}</text></g>)}
     {!bars && <polyline points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} fill="none" stroke="var(--color-chart)" strokeWidth="3" strokeLinejoin="round" />}
-    {points.map((p, i) => <g key={i}>{bars ? <rect x={x(i) - width / 2} y={y(p.value)} width={width} height={185 - y(p.value)} rx="4" fill="var(--color-chart)"><title>{p.label}: {number(p.value)} {unit}</title></rect> : <circle cx={x(i)} cy={y(p.value)} r="4" fill="var(--color-chart)"><title>{p.label}: {number(p.value)} {unit}</title></circle>}{(points.length <= 8 || i === 0 || i === points.length - 1) && <text x={x(i)} y="212" textAnchor="middle" fontSize="11" fill="var(--color-muted)">{p.label}</text>}</g>)}
+    {points.map((p, i) => <g key={i}>{bars ? <rect x={x(i) - width / 2} y={y(p.value)} width={width} height={235 - y(p.value)} rx="4" fill="var(--color-chart)"><title>{p.label}: {number(p.value)} {unit}</title></rect> : <circle cx={x(i)} cy={y(p.value)} r="4" fill="var(--color-chart)"><title>{p.label}: {number(p.value)} {unit}</title></circle>}{(points.length <= 8 || i === 0 || i === points.length - 1) && <text x={x(i)} y="258" textAnchor="middle" fontSize="11" fill="var(--color-muted)">{p.label}</text>}</g>)}
   </svg>;
 }
 export default function ProgressRoute() {
@@ -34,7 +33,7 @@ export default function ProgressRoute() {
   const repOptions = [...new Set(all.flatMap(h => h.sets.filter(s => s.kind !== 'drop').map(s => s.reps)))].sort((a, b) => a - b);
   const loads = filtered.map(h => ({ ...h, eligible: h.sets.filter(s => s.kind !== 'drop' && (reps === 'all' || s.reps === Number(reps))) })).filter(h => h.eligible.length).map(h => ({ label: label(h.session.date), value: Math.max(...h.eligible.map(s => s.weight)) }));
   const completed = sessions.filter(s => s.status === 'completed' && inPeriod(s.date));
-  const weeks = Array.from({ length: 8 }, (_, i) => { const start = new Date(); start.setDate(start.getDate() - (start.getDay() + 6) % 7 - (7 - i) * 7); const end = new Date(start); end.setDate(end.getDate() + 6); return { label: label(localDate(start)), value: completed.filter(s => s.date >= localDate(start) && s.date <= localDate(end)).length }; });
+  const weeks = Array.from({ length: 8 }, (_, i) => { const start = mondayOf(); start.setDate(start.getDate() - (7 - i) * 7); const end = new Date(start); end.setDate(end.getDate() + 6); return { label: label(localDate(start)), value: completed.filter(s => s.date >= localDate(start) && s.date <= localDate(end)).length }; });
   const groups = Object.entries(muscleLabels).map(([id, name]) => ({ label: name, value: completed.reduce((sum, s) => sum + s.entries.reduce((n, entry) => { const info = exercises.find(e => e.exerciseId === entry.exerciseId); return n + (info?.muscleGroup === id ? entry.performedSets.filter(set => set.completed === true || set.completed === undefined && set.reps > 0).length : 0); }, 0), 0) })).filter(p => p.value);
   return <div className="page-stack progress-page"><div className="page-title"><h1>Progressi</h1><select className="input period-select" aria-label="Periodo" value={period} onChange={e => setPeriod(e.target.value)}><option value="30">Ultimi 30 giorni</option><option value="90">Ultimi 90 giorni</option><option value="180">Ultimi 6 mesi</option><option value="all">Tutto lo storico</option></select></div>
     <div className="metrics-grid"><div className="metric-card"><span className="eyebrow">SEDUTE</span><strong>{completed.length}</strong></div><div className="metric-card"><span className="eyebrow">SERIE</span><strong>{completed.reduce((sum, s) => sum + sessionTotals(s).sets, 0)}</strong></div><div className="metric-card"><span className="eyebrow">ESERCIZI</span><strong>{new Set(completed.flatMap(s => s.entries.filter(e => e.performedSets.some(set => set.completed === true || set.completed === undefined && set.reps > 0)).map(e => e.exerciseId))).size}</strong></div></div>

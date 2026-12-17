@@ -70,7 +70,7 @@ export default function HistoryRoute() {
         <label className="search-field diary-search-input-field">
           <Icon name="search" />
           <input
-            placeholder="Cerca un esercizio, una seduta, un appunto…"
+            placeholder="Cerca nel diario…"
             value={query}
             aria-label="Cerca nel diario"
             onChange={e => setQuery(e.target.value)}
@@ -93,7 +93,7 @@ export default function HistoryRoute() {
           title={filtersExpanded ? 'Nascondi filtri' : 'Mostra filtri'}
           onClick={() => setFiltersExpanded(prev => !prev)}
         >
-          <Icon name="settings" size={18} />
+          <Icon name="sliders" size={18} />
           {hasActiveFilters && <span className="diary-filter-badge" />}
         </button>
       </div>
@@ -180,7 +180,7 @@ export default function HistoryRoute() {
                   <div className="session-row-main">
                     <strong>{day.label}</strong>
                     <small>
-                      {totals.exercises} esercizi · {totals.sets} serie
+                      {totals.exercises} {totals.exercises === 1 ? 'esercizio' : 'esercizi'} · {totals.sets} serie
                     </small>
                     {session.sessionNotes && (
                       <p className="session-note-preview">{session.sessionNotes}</p>

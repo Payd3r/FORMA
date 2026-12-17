@@ -4,7 +4,7 @@ import { useSessioni, useSessioneAttiva } from '../lib/useSessioni';
 import { useTemplate, useLibrary, sessionDay } from '../lib/useTemplate';
 import { catalog, sessionTotals, number } from '../lib/training';
 import { calculateRecovery } from '../lib/recovery';
-import { localDate } from '../lib/date';
+import { localDate, mondayOf } from '../lib/date';
 import Icon from '../components/ui/Icon';
 import ExerciseArt from '../components/ui/ExerciseArt';
 import RecoveryMap from '../components/ui/RecoveryMap';
@@ -14,7 +14,7 @@ export default function HomeRoute() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const interval = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(interval); }, []);
   const completed = sessions.filter(s => s.status === 'completed');
-  const monday = new Date(now); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const monday = mondayOf(new Date(now));
   const week = completed.filter(s => s.date >= localDate(monday) && s.date <= localDate());
   const recent = completed.slice(0, 3);
   const lastInPlan = completed.find(s => s.templateId === template.templateId);

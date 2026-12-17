@@ -13,11 +13,14 @@ const PlansRoute = lazy(() => import('./app/routes/plans'));
 import { initTheme } from './app/lib/theme';
 import { registerPWA } from './app/lib/pwa';
 import './styles/index.css';
+import './styles/mobile.css';
+import { initViewportState } from './app/lib/viewport';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
 
 initTheme();
 registerPWA();
+initViewportState();
 
 function renderApp() {
   ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(

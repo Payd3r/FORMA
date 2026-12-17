@@ -25,6 +25,7 @@ export default function PlansRoute() {
   const [picker, setPicker] = useState<{ dayId: string; replace?: string } | null>(null);
   const [error, setError] = useState('');
   const [discard, setDiscard] = useState(false);
+  const [removing, setRemoving] = useState<WorkoutTemplate | null>(null);
 
   if (isLoading || !library) return <div className="loading-state">Apro le tue schede…</div>;
 
@@ -187,14 +188,14 @@ export default function PlansRoute() {
                   <button
                     className="plan-day-delete-btn"
                     title="Elimina questo giorno"
+                    aria-label="Elimina questo giorno"
                     onClick={() => {
                       const nextDays = editing.days.filter(d => d.dayId !== currentDay.dayId);
                       setEditing({ ...editing, days: nextDays });
                       setActiveDayId(nextDays[0]?.dayId ?? '');
                     }}
                   >
-                    <Icon name="trash" size={16} />
-                    <span>Elimina giorno</span>
+                    <Icon name="trash" size={18} />
                   </button>
                 )}
               </div>
@@ -215,7 +216,7 @@ export default function PlansRoute() {
                       <div className="plan-clean-exercise-card" key={exercise.exerciseId}>
                         {/* Header Esercizio */}
                         <div className="plan-card-header">
-                          <div className="plan-card-index">0{index + 1}</div>
+                          <div className="plan-card-index">{String(index + 1).padStart(2, '0')}</div>
                           <div className="plan-card-title-box">
                             <span className="plan-card-muscle">{muscleLabels[exercise.muscleGroup ?? ''] ?? 'Generale'}</span>
                             <h3 className="plan-card-title">{exercise.name}</h3>
@@ -258,6 +259,7 @@ export default function PlansRoute() {
                             <button
                               className="icon-button"
                               title="Sostituisci"
+                              aria-label="Sostituisci"
                               onClick={() => setPicker({ dayId: currentDay.dayId, replace: exercise.exerciseId })}
                             >
                               <Icon name="edit" size={15} />
@@ -310,6 +312,7 @@ export default function PlansRoute() {
                               type="button"
                               className="plan-add-set-pill-btn"
                               title="Aggiungi serie"
+                              aria-label="Aggiungi serie"
                               onClick={() =>
                                 updateExercise(currentDay.dayId, exercise.exerciseId, {
                                   sets: [
@@ -329,6 +332,7 @@ export default function PlansRoute() {
                                 type="button"
                                 className="plan-remove-set-pill-btn"
                                 title="Rimuovi ultima serie"
+                                aria-label="Rimuovi ultima serie"
                                 onClick={() =>
                                   updateExercise(currentDay.dayId, exercise.exerciseId, {
                                     sets: exercise.sets.slice(0, -1),
@@ -348,7 +352,7 @@ export default function PlansRoute() {
                             className="plan-toggle-advanced-btn"
                             onClick={() => setOpenSettingsId(isSettingsOpen ? null : exercise.exerciseId)}
                           >
-                            <Icon name="settings" size={13} />
+                            <Icon name="sliders" size={13} />
                             <span>{isSettingsOpen ? 'Nascondi impostazioni avanzate' : 'Impostazioni avanzate (kg, tipo carico)'}</span>
                           </button>
                         </div>
@@ -381,6 +385,7 @@ export default function PlansRoute() {
                                 <input
                                   className="input"
                                   type="number"
+                                  inputMode="decimal"
                                   step="0.25"
                                   min="0.25"
                                   value={exercise.increment ?? 2.5}
@@ -524,14 +529,14 @@ export default function PlansRoute() {
               </div>
               <h2>{plan.name}</h2>
               <p className="muted">
-                {plan.days.length} giorni · {plan.days.reduce((sum, d) => sum + d.exercises.length, 0)} esercizi
+                {plan.days.length} {plan.days.length === 1 ? 'giorno' : 'giorni'} · {plan.days.reduce((sum, d) => sum + d.exercises.length, 0)} {plan.days.reduce((sum, d) => sum + d.exercises.length, 0) === 1 ? 'esercizio' : 'esercizi'}
               </p>
               <div className="plan-days">
                 {plan.days.map((d, i) => (
                   <div key={d.dayId}>
                     <span>0{i + 1}</span>
                     <strong>{d.label}</strong>
-                    <small>{d.exercises.length} esercizi</small>
+                    <small>{d.exercises.length} {d.exercises.length === 1 ? 'esercizio' : 'esercizi'}</small>
                   </div>
                 ))}
               </div>
@@ -562,6 +567,17 @@ export default function PlansRoute() {
                 >
                   <Icon name="copy" size={18} />
                 </Button>
+                {plan.templateId !== library.activeId && plan.templateId !== legacyTemplate.templateId && plan.templateId !== defaultTemplate.templateId && (
+                  <Button
+                    className="plan-icon-button"
+                    aria-label={`Elimina ${plan.name}`}
+                    title="Elimina"
+                    variant="secondary"
+                    onClick={() => setRemoving(plan)}
+                  >
+                    <Icon name="trash" size={18} />
+                  </Button>
+                )}
                 {plan.templateId !== library.activeId && (
                   <Button
                     onClick={() => {
@@ -604,6 +620,7 @@ export default function PlansRoute() {
       <BottomSheet
         open={!!activating}
         title="Un nuovo capitolo"
+        aria-label="Un nuovo capitolo"
         description={`Vuoi usare “${activating?.name}”? Lo storico delle sedute rimane intatto.${
           active ? ' La seduta già in corso continua con la propria scheda' : ''
         }`}
@@ -639,8 +656,21 @@ export default function PlansRoute() {
       </BottomSheet>
 
       <BottomSheet
+        open={!!removing}
+        title="Eliminare la scheda?"
+        description={removing ? `“${removing.name}” verrà rimossa dalle tue schede. Le sedute già registrate restano nel diario.` : undefined}
+        confirmLabel="Elimina scheda"
+        tone="danger"
+        onClose={() => setRemoving(null)}
+        onConfirm={() => {
+          if (removing) save.mutate({ ...library, templates: library.templates.filter(t => t.templateId !== removing.templateId) });
+          setRemoving(null);
+        }}
+      />
+      <BottomSheet
         open={discard}
         title="Lasciare le modifiche?"
+        aria-label="Lasciare le modifiche?"
         description="Le modifiche non salvate all’editor andranno perse"
         confirmLabel="Lascia editor"
         onClose={() => setDiscard(false)}

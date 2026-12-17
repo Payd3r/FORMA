@@ -2,7 +2,7 @@ import { exerciseLibrary } from '../data/exercises';
 import { confirmedSets, type Sessione, type SetEseguito } from './idb';
 import { sessionDay, type ExerciseTemplate, type WorkoutTemplate } from './useTemplate';
 export const muscleLabels: Record<string, string> = { Back: 'Dorso', Chest: 'Petto', Shoulders: 'Spalle', Biceps: 'Bicipiti', Triceps: 'Tricipiti', Legs: 'Gambe', Glutes: 'Glutei', Hamstrings: 'Femorali', Calves: 'Polpacci' };
-export const number = (value: number) => new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 }).format(value);
+export const number = (value: number) => new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2, useGrouping: 'always' } as unknown as Intl.NumberFormatOptions).format(value);
 export function exerciseHistory(sessions: Sessione[], exerciseId: string) {
   return sessions.filter(s => s.status === 'completed').map(session => {
     const entry = session.entries.find(e => e.exerciseId === exerciseId);
@@ -44,4 +44,12 @@ export function catalog(sessions: Sessione[], templates: WorkoutTemplate[]): Exe
   for (const exercise of exerciseLibrary) if (!map.has(exercise.exerciseId)) map.set(exercise.exerciseId, exercise);
   return [...map.values()];
 }
-export function parseInput(value: string) { const normalized = value.replace(',', '.').trim(); if (!normalized) return undefined; const n = Number(normalized); return Number.isFinite(n) && n >= 0 ? n : undefined; }
+export function parseInput(value: string) { const normalized = value.replace(',', '.').trim(); if (!/^(\d+\.?\d*|\.\d+)$/.test(normalized)) return undefined; const n = Number(normalized); return Number.isFinite(n) ? n : undefined; }
+/** Chart top divisible by 3 on a 1/2/2.5/5 x 10^k unit, so the 4 gridline labels are exact (no rounded ticks). */
+export function chartScale(maximum: number) {
+  const target = Math.max(maximum, 1) / 3;
+  const exp = Math.floor(Math.log10(target));
+  const base = 10 ** exp;
+  const unit = [1, 2, 2.5, 5, 10].map(m => m * base).find(u => u >= target - 1e-9) ?? 10 * base;
+  return { unit, top: unit * 3 };
+}

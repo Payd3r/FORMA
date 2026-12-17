@@ -183,7 +183,7 @@ export default function WorkoutRoute() {
 
             <div className="active-header-actions">
               <button className="active-order-btn" title="Ordine ed esercizi" aria-label="Gestisci ordine ed esercizi" onClick={() => setOrderOpen(true)}>
-                <Icon name="settings" size={17} />
+                <Icon name="sliders" size={17} />
               </button>
               <Button className="active-finish-top-btn" onClick={() => showFinish(true)} disabled={busy}>
                 Concludi <Icon name="check" size={15} />

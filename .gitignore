@@ -23,3 +23,7 @@ backups/
 *.sqlite-*
 *.log
 .DS_Store
+
+# iPhone QA artefacts
+output/
+.claude/tools

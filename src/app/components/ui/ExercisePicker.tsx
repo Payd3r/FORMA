@@ -24,6 +24,13 @@ export default function ExercisePicker({
   const [search, setSearch] = useState('');
   const [group, setGroup] = useState('all');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // Apertura fluida: prima solo le righe visibili, il resto dopo l'animazione
+  const [limit, setLimit] = useState(7);
+  useEffect(() => {
+    if (!open) { setLimit(7); return; }
+    const t = setTimeout(() => setLimit(Infinity), 320);
+    return () => clearTimeout(t);
+  }, [open]);
 
   // Resetta quanto scritto e selezionato ad ogni apertura o chiusura
   useEffect(() => {
@@ -140,7 +147,7 @@ export default function ExercisePicker({
       {children}
 
       <div className="picker-list">
-        {filtered.map(exercise => {
+        {filtered.slice(0, search || group !== 'all' ? Infinity : limit).map(exercise => {
           const isSelected = selectedIds.includes(exercise.exerciseId);
           return (
             <button

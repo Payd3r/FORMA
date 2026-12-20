@@ -11,9 +11,8 @@ services:
     depends_on:
       - fitness-api
     networks:
-      - web-proxy
-    # No ports exposed here; Nginx Proxy Manager (or other reverse proxy)
-    # on the shared "web-proxy" network can route traffic to this container on port 80.
+      - forma_internal
+      - cloudflared
 
   fitness-api:
     mem_limit: 512m
@@ -29,9 +28,10 @@ services:
     volumes:
       - ./server/data:/data
     ports:
-      - "3001:3001"
+      - "127.0.0.1:3001:3001"
     networks:
-      - web-proxy
+      - forma_internal
+      - nesso_forma
 
   sqlite-web:
     mem_limit: 512m
@@ -39,15 +39,21 @@ services:
     image: coleifer/sqlite-web:latest
     container_name: fitness-sqlite-web
     restart: unless-stopped
+    profiles:
+      - debug
     ports:
-      - "8087:8080"
+      - "127.0.0.1:8087:8080"
     volumes:
       - ./server/data:/data
     environment:
       - SQLITE_DATABASE=fitness.db
     networks:
-      - web-proxy
+      - forma_internal
 
 networks:
-  web-proxy:
+  forma_internal:
+    external: true
+  nesso_forma:
+    external: true
+  cloudflared:
     external: true

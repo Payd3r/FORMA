@@ -34,7 +34,7 @@ export function initViewportState() {
   // Keep the focused field clear of the keyboard and iOS's input accessory bar (excluded from visualViewport.height).
   function reveal() {
     const el = document.activeElement; if (!(el instanceof HTMLElement) || !el.matches(TEXT_FIELD) || !open) return;
-    const r = el.getBoundingClientRect(); const bottomEdge = vv!.height - 24; const topEdge = 56; // iOS rects are already relative to the visual viewport, whose bottom sits above the accessory bar
+    const r = el.getBoundingClientRect(); const bottomEdge = vv!.height - 24; const topEdge = 56 + (parseFloat(getComputedStyle(root).getPropertyValue('--safe-top')) || 0); // iOS rects are already relative to the visual viewport, whose bottom sits above the accessory bar
     if (r.bottom > bottomEdge || r.top < topEdge) el.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
   }
   document.addEventListener('focusin', () => setTimeout(reveal, 350)); vv.addEventListener('resize', () => setTimeout(reveal, 120));

@@ -1,23 +1,31 @@
 /* Mobile layer (iPhone PWA). Loaded after index.css: overrides only, <=760px. */
 .header-title{display:none}
+
+/* Edge to edge (iOS >= 27.3, status bar black-translucent): nessuna banda piena in alto o in basso.
+   --top-inset: dove partono i controlli in alto (poco sotto la Dynamic Island, non tutta la safe area).
+   --edge-bottom: distanza dal bordo di barre e pulsanti flottanti. */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--top-inset:max(0px,calc(var(--safe-top) - 10px));--edge-bottom:max(10px,calc(var(--safe-bottom) - 16px));--scrim:linear-gradient(180deg,rgba(247,249,245,.96),rgba(247,249,245,.93) 74%,rgba(247,249,245,0))}
 @media (max-width:760px){
   :root{--header-h:48px;--header-h-compact:44px;--tap:44px}
-  html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + env(safe-area-inset-top,0px) + 12px)}
+  html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + var(--top-inset) + 12px)}
   body{overscroll-behavior-y:none}
 
-  /* Header: opaque from the very top (no content under the status bar), compact + sticky on scroll */
-  .app-header{height:calc(var(--header-h) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 16px 0;background:var(--color-bg);border-bottom:1px solid transparent;transition:height .22s ease,border-color .22s ease;position:sticky;top:0;z-index:20}
-  .app-frame[data-compact] .app-header{height:calc(var(--header-h-compact) + env(safe-area-inset-top,0px));border-bottom-color:var(--color-border)}
+  /* Header: sticky, trasparente; la sfumatura compare solo quando il contenuto ci scorre sotto */
+  .app-header{height:calc(var(--header-h) + var(--top-inset));padding:var(--top-inset) 16px 0;background:transparent;border:0;transition:height .22s ease;position:sticky;top:0;z-index:20}
+  .app-header::before{content:"";position:absolute;inset:0 0 -16px;z-index:-1;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .2s ease}
+  .app-frame[data-compact] .app-header{height:calc(var(--header-h-compact) + var(--top-inset))}
+  .app-frame[data-compact] .app-header::before{opacity:1}
   .mobile-brand{display:flex;align-items:center;gap:8px;min-height:var(--tap);font-size:22px;letter-spacing:-1px;transition:opacity .2s ease,transform .2s ease}
   .mobile-brand>span{color:var(--color-text)}
   .app-frame[data-compact] .mobile-brand{opacity:0;pointer-events:none;transform:translateX(-6px)}
-  .header-title{display:block;position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--header-h-compact)/2);transform:translate(-50%,-30%);font-size:16px;font-weight:700;letter-spacing:-.3px;color:var(--color-text);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;white-space:nowrap}
+  .header-title{display:block;position:absolute;left:50%;top:calc(var(--top-inset) + var(--header-h-compact)/2);transform:translate(-50%,-30%);font-size:16px;font-weight:700;letter-spacing:-.3px;color:var(--color-text);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;white-space:nowrap}
   .app-frame[data-compact] .header-title{opacity:1;transform:translate(-50%,-50%)}
   .app-header .mobile-settings{width:38px;height:38px;min-width:38px;min-height:38px;padding:0;justify-content:center;align-items:center;border-radius:12px;border:0;background:var(--soft);box-shadow:none;color:var(--color-text);transition:transform .15s ease,background .15s ease}
   .app-header .mobile-settings svg{width:20px;height:20px;stroke-width:1.9}
   .app-header .mobile-settings:active{transform:scale(.92);background:var(--hero)}
   .app-header .mobile-settings::after{width:48px;height:48px}
-  .page-content{padding:8px 16px calc(92px + env(safe-area-inset-bottom,0px))}
+  .page-content{padding:8px 16px calc(var(--edge-bottom) + 78px)}
+  .mobile-nav{bottom:var(--edge-bottom);padding-bottom:6px}
 
   /* Type: nothing below 11px, form controls 16px (no iOS focus zoom) */
   input,select,textarea,.input,.set-input,.pill-s-input input{font-size:16px!important}
@@ -53,7 +61,7 @@
 
   /* Plan editor: floating bar replaces tab bar; hides while the keyboard is open */
   body:has(.plan-editor-floating-bar) .mobile-nav{display:none}
-  .plan-editor-floating-bar{padding:12px 16px max(14px,env(safe-area-inset-bottom,14px))}
+  .plan-editor-floating-bar,.active-floating-footer{padding:12px 16px var(--edge-bottom)}
   .plan-editor-bar-inner>.btn{min-height:50px;font-size:15px}
   .plan-card-title,.plan-clean-exercise-card .exercise-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
   .plan-card-quick-actions .icon-button,.plan-icon-button{min-width:var(--tap);min-height:var(--tap)}
@@ -63,20 +71,21 @@
   /* Keyboard: get fixed bars out of the way, keep the focused field visible */
   html.kb-open .plan-editor-floating-bar,html.kb-open .mobile-nav,html.kb-open .active-floating-footer{display:none}
   html.kb-open .page-content{padding-bottom:calc(var(--keyboard-inset,0px) + 24px)}
-  input,textarea,select{scroll-margin:calc(var(--header-h-compact) + env(safe-area-inset-top,0px) + 16px) 0 24px}
+  input,textarea,select{scroll-margin:calc(var(--header-h-compact) + var(--top-inset) + 16px) 0 24px}
 
   /* Allenamento attivo: header fisso più basso, contenuto che parte sotto di esso */
-  .active-workout-header{padding:6px 14px 6px;box-shadow:none}
+  .active-workout-header{padding:calc(var(--top-inset) + 4px) 14px 8px;box-shadow:none;border:0;background:linear-gradient(180deg,rgba(247,249,245,.98),rgba(247,249,245,.96) 82%,rgba(247,249,245,0))}
+  .workout-page:has(.focused-workout) .exercise-navigation{bottom:calc(var(--edge-bottom) + 68px)}
   .active-header-top-row{gap:8px}
   .active-header-stepper-row{margin-top:6px;gap:5px}
   .active-header-step-pill{height:32px;border-radius:9px;font-size:12px}
   .active-cancel-btn,.active-order-btn,.header-stopwatch{height:36px}
   .active-cancel-btn,.active-order-btn{width:36px}
   .active-finish-top-btn{min-height:36px}
-  .workout-active-mode{padding-top:92px}
+  .workout-active-mode{padding-top:calc(92px + var(--top-inset))}
   .active-cancel-btn,.active-order-btn,.active-header-step-pill,.active-finish-top-btn{position:relative}
   .active-cancel-btn::after,.active-order-btn::after{content:'';position:absolute;inset:-4px}
-  .workout-active-mode input,.workout-active-mode textarea{scroll-margin-top:104px}
+  .workout-active-mode input,.workout-active-mode textarea{scroll-margin-top:calc(104px + var(--top-inset))}
   /* Editor schede: titolo a larghezza piena, azioni su una riga sotto */
   .plan-card-header{flex-wrap:wrap;row-gap:6px}
   .plan-card-title-box{flex:1 1 0;min-width:0}
@@ -101,14 +110,21 @@
 
 @media (max-width:760px){ .app-header .mobile-settings.active{background:var(--lime)} }
 
-/* Sheet: nessun velo, sfumatura o blur dietro: la pagina resta visibile */
-.bottom-sheet::backdrop{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important}
+/* Sheet: velo leggero senza blur, in dissolvenza in apertura e chiusura */
+.bottom-sheet::backdrop{background:rgba(12,24,17,.34)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:sheet-fade .26s ease-out!important}
+.bottom-sheet[data-closing]::backdrop{opacity:0;animation:sheet-fade-out .18s ease-in!important}
 @keyframes sheet-fade{from{opacity:0}to{opacity:1}}
+@keyframes sheet-fade-out{from{opacity:1}to{opacity:0}}
+/* Sheet sopra un altro sheet: un solo velo */
+.bottom-sheet[open]~.bottom-sheet[open]::backdrop{background:transparent!important}
+/* iOS taglia i layer fixed al bordo della tastiera: la pagina sotto va nascosta, altrimenti traspare dietro la tastiera */
+html.kb-open.sheet-is-open,html.kb-open.sheet-is-open body{background:#fff!important}
+html.kb-open.sheet-is-open #root{visibility:hidden}
 .bottom-sheet .sheet-panel{box-shadow:0 -1px 0 #12251c1f;transition:transform .2s cubic-bezier(.2,.8,.2,1),max-height .24s ease,border-radius .24s ease}
 /* Sotto lo sheet: bianco pieno che continua dietro la tastiera (trasparente) */
 .bottom-sheet[open]::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100vh;background:#fff;pointer-events:none}
 /* Con la tastiera lo sheet diventa a tutto schermo (nessuna pagina visibile sopra) */
-.bottom-sheet.keyboard-open .sheet-panel{max-height:100%!important;border-radius:0;box-shadow:none}
+.bottom-sheet.keyboard-open .sheet-panel{max-height:calc(100% - var(--top-inset))!important;border-radius:22px 22px 0 0;box-shadow:none}
 .bottom-sheet.keyboard-open .sheet-handle{height:14px;flex-basis:14px}
 /* Con la tastiera aperta il footer dello sheet sparisce e rientra fluido alla chiusura */
 .sheet-footer{max-height:140px;overflow:hidden;transition:max-height .25s ease,opacity .2s ease,padding .25s ease,border-width .25s ease}
@@ -138,7 +154,8 @@ html.kb-open .sheet-footer,.bottom-sheet.keyboard-open .sheet-footer{max-height:
 /* Dettaglio seduta (sola lettura): l'app-header è nascosto, senza una barra opaca in cima iOS 26 sfoca il titolo
    (scroll-edge effect) e il contenuto scorre sotto la status bar. Titolo sticky e opaco. */
 @media(max-width:760px){
-  .readonly-workout-header{position:sticky!important;top:0;z-index:25;background:var(--color-bg,#f7f9f5)!important;margin:-16px -20px 14px!important;padding:14px 20px 12px!important}
+  .workout-readonly-mode{padding-top:0!important}
+  .readonly-workout-header{position:sticky!important;top:0;z-index:25;background:var(--scrim)!important;border:0;box-shadow:none;margin:-8px -16px 14px!important;padding:calc(var(--top-inset) + 8px) 16px 14px!important}
 }
 
 /* Barra Annulla/Salva: sotto i pulsanti il testo delle card traspariva */
@@ -156,7 +173,12 @@ html.kb-open .sheet-footer,.bottom-sheet.keyboard-open .sheet-footer{max-height:
 
 .active-header-top-row{justify-content:space-between}
 .active-header-actions{margin-left:auto}
-.sheet-panel>.sheet-content:last-child{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet-panel>.sheet-content:last-child{padding-bottom:calc(20px + var(--safe-bottom))}
+@media(max-width:760px){
+  .sheet-panel{max-height:calc(100% - var(--safe-top) - 6px)}
+  .sheet-footer{padding-bottom:max(12px,var(--edge-bottom))}
+  .toast-container{top:calc(var(--safe-top) + 4px)}
+}
 
 /* ===== Editor schede (mobile): griglia coerente, altezze uguali ===== */
 @media(max-width:760px){

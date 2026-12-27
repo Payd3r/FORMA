@@ -15,6 +15,9 @@ export default function BottomSheet({ open, title, description, confirmLabel = '
   function requestClose() {
     if (busyRef.current || closingRef.current) return;
     closingRef.current = true; setClosing(true);
+    // Chiude la tastiera insieme allo sheet, non dopo.
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && dialog.current?.contains(active) && active.matches('input,textarea,select')) active.blur();
     closeTimer.current = setTimeout(() => { closeRef.current(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
   }
   const requestCloseRef = useRef(requestClose); requestCloseRef.current = requestClose;
@@ -83,7 +86,7 @@ export default function BottomSheet({ open, title, description, confirmLabel = '
     {(footer !== undefined || onConfirm) && <footer className="sheet-footer" data-sheet-footer="true">
       {footer !== undefined ? footer : <>
         <Button variant="secondary" onClick={requestClose} disabled={busy}>{cancelLabel}</Button>
-        {onConfirm && <Button loading={busy} variant={tone === 'danger' ? 'danger' : 'primary'} onClick={async () => { setBusy(true); setError(''); try { await onConfirm(); setBusy(false); closeRef.current(); } catch (e) { setError(e instanceof Error ? e.message : 'Operazione non riuscita'); setBusy(false); } }}>{confirmLabel}</Button>}
+        {onConfirm && <Button loading={busy} variant={tone === 'danger' ? 'danger' : 'primary'} onClick={async () => { setBusy(true); setError(''); try { await onConfirm(); setBusy(false); busyRef.current = false; if (dialog.current?.open) requestCloseRef.current(); else closeRef.current(); } catch (e) { setError(e instanceof Error ? e.message : 'Operazione non riuscita'); setBusy(false); } }}>{confirmLabel}</Button>}
       </>}
     </footer>}
   </div>;
@@ -93,6 +96,7 @@ export default function BottomSheet({ open, title, description, confirmLabel = '
       ref={dialog}
       className="bottom-sheet"
       tabIndex={-1}
+      data-closing={closing || undefined}
       aria-labelledby={title ? titleId : undefined}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={event => { event.preventDefault(); requestClose(); }}

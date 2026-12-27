@@ -80,6 +80,7 @@ export default function PlansRoute() {
           : [editing, ...library!.templates],
       });
       setEditing(null);
+      window.scrollTo({ top: 0, behavior: 'instant' });
       showToast('Scheda salvata con successo.');
     } catch {
       setError('Salvataggio non riuscito. Riprova');

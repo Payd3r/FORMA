@@ -68,7 +68,7 @@ function savePageLock(): PageLock {
   // Lock page scroll with overflow only: body{position:fixed} shrinks innerHeight by the
   // top safe area in iOS standalone and leaves a dark band under the sheet.
   html.style.overflow = 'hidden';
-  body.style.overflow = 'hidden';
+  // Non mettere overflow:hidden sul body: diventa scroll container e gli header sticky spariscono.
   html.style.overscrollBehavior = 'none';
   body.style.overscrollBehavior = 'none';
   html.classList.add('sheet-is-open');

@@ -4,6 +4,9 @@
 
 <h1 align="center">FORMA — Diario personale di allenamento</h1>
 
+<p align="center">Progettata e sviluppata da <a href="https://mauriandrea.it/">Andrea Mauri</a>, sviluppatore web a Como.</p>
+
+
 <p align="center">Il tuo allenamento, serie dopo serie.</p>
 
 <p align="center">
@@ -16,8 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://fitness.andrea-mauri.duckdns.org/">Applicazione online</a> ·
-  <a href="https://portfolio.andrea-mauri.duckdns.org/projects/forma">Il progetto nel portfolio</a> ·
+  <a href="https://forma.mauriandrea.it/">Applicazione online</a> ·
+  <a href="https://mauriandrea.it/projects/forma/">Il progetto nel portfolio</a> ·
   <a href="docs/TECHNICAL.md">Documentazione tecnica</a>
 </p>
 
